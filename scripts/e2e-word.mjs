@@ -1,7 +1,7 @@
 // Uçtan uca deneme (sesli denetim): mikrofon yerine bir WAV çalınır (getUserMedia değiştirilir), gerisi gerçek Tilawa.
 // Kullanım: npm run build && npx wrangler dev --port 8798 --local
 //           node scripts/e2e-word.mjs <wav> <kelime> [çıktı.png] [adres]
-//   ör.     node scripts/e2e-word.mjs ../ezber-elifba-deneme/wav/tts-kataba.wav كَتَبَ
+//   ör.     node scripts/e2e-word.mjs kayit.wav كَتَبَ   (16 kHz mono WAV)
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 

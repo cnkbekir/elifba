@@ -3,7 +3,7 @@
 //
 // Yöntem: hedef dizinin CTC olasılığı, her konumda o harfin/harekenin bütün rakipleriyle değiştirildiği dizilerle
 // yarışır. En kötü konumdaki üstünlük (nat) MARGIN_OK'u geçerse "doğru okundu" denir; geçmezse yalnız "emin değilim".
-// Motor hece/kelime düzeyinde güvenilir değil (../ezber-elifba-deneme/OKU.md): bu yüzden asla "yanlış" denmez.
+// Motor hece/kelime düzeyinde güvenilir değil (docs/olcum.md): bu yüzden asla "yanlış" denmez.
 //
 // Kalibrasyon (2026-12-18, Tilawa 2.5.1 lite, 12 kayıt): okunmayan hedeflere (listedeki diğer kelimeler ve tek
 // harf/hareke değişikli varyantlar) verilen en yüksek marj 0,33; doğru TTS كَتَبَ 3,27, رَبِّ 3,28. Eşik 1,5. Tek
