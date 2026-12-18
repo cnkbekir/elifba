@@ -37,15 +37,12 @@ import { HAREKE_MARK, LETTERS, syllableRead } from '../lib/letters'
             <ol class="list-decimal ps-5 space-y-2">
               <li>Üstten dersi seçin: 2 harfli, 3 harfli ya da Kur'an'dan kelimeler; sonra hareke türünü.</li>
               <li>Satırları sağdan sola, hece hece okuyun. Takıldığınız karta dokunun; okunuşu açılır.</li>
-              <li>
-                <b>Kendini kaydet</b> ile sayfayı baştan sona okuyun, sonra kaydı dinleyip okunuşlarla karşılaştırın. Kayıt
-                cihazınızda kalır, hiçbir yere gönderilmez.
-              </li>
               <li><b>Yeni sayfa</b> aynı dersten yeni bir karışım getirir.</li>
               <li>
-                <b>Kelimeler</b> dersinde <b>Sesli denetim</b> (deneysel) açılırsa karttaki mikrofona dokunup kelimeyi okuyun. Ses
-                modeli bir kez iner (~25 MB) ve cihazınızda çalışır; ses hiçbir yere gönderilmez. Model emin olursa "Doğru okudun"
-                der. "Emin olamadım" yanlış okudunuz demek değildir: tek kelimede model sık yanılır.
+                <b>Kelimeler</b> dersinde karttaki mikrofona dokunup kelimeyi okuyun (deneysel). Ses modeli ilk seferde bir kez
+                iner (~25 MB) ve cihazınızda çalışır; ses hiçbir yere gönderilmez. Model emin olursa "Doğru okudun" der; emin
+                olamazsa okunuşu açar, dinleyip bir daha deneyin. Bu, yanlış okudunuz demek değildir: tek kelimede model sık
+                yanılır.
               </li>
             </ol>
             <p>

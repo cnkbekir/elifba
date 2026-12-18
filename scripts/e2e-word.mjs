@@ -17,7 +17,6 @@ const page = await ctx.newPage()
 await page.route('**/__test-audio.wav', (r) => r.fulfill({ body: readFileSync(wav), contentType: 'audio/wav' }))
 await page.addInitScript(() => {
   localStorage.setItem('elifba:kind', 'kelime')
-  localStorage.setItem('elifba:check', 'true')
   navigator.mediaDevices.getUserMedia = async () => {
     const ac = new AudioContext()
     const buf = await ac.decodeAudioData(await (await fetch('/__test-audio.wav')).arrayBuffer())

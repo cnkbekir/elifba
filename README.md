@@ -1,8 +1,9 @@
 # Elifba
 
 Kur'an elifbası alıştırmaları: 2 ve 3 harfli harekeli heceler (üstün, esre, ötre, karışık) ve Kur'an'dan 3 harfli
-kelimeler. Kartlara dokununca Türkçe okunuş açılır; cihazın Arapça sesiyle dinlenir; "Kendini kaydet" ile okuyup dinlenir
-(kayıt cihazda kalır). Kelimelerde deneysel sesli denetim var (aşağıda).
+kelimeler. Kartlara dokununca Türkçe okunuş açılır; cihazın Arapça sesiyle dinlenir. Kelimelerde
+deneysel sesli denetim var (aşağıda). "Kendini kaydet" kaldırıldı: karşılaştıracak güvenilir bir doğru ses olmadan işe
+yaramıyordu.
 
 Canlı: https://elifba.bekir.dev · Ezber çalışması: https://ezber.bekir.dev
 
@@ -21,11 +22,12 @@ npm run deploy     # build + wrangler deploy (elifba.bekir.dev custom domain)
 
 ## Sesli denetim (deneysel, yalnız kelimeler)
 
-"Kelimeler" dersinde **Sesli denetim** açılınca her kartta mikrofon düğmesi çıkar: kelime okunur, susunca kayıt biter,
+"Kelimeler" dersinde her kartta mikrofon düğmesi var (model ilk dokunuşta iner): kelime okunur, susunca kayıt biter,
 [Tilawa](https://tilawa.dev) 2.5.1 (v3 lite modeli, ~25 MB, tarayıcıda çalışır; ses cihazdan çıkmaz, telemetri kapalı)
 ham kanıtı verir ve `src/lib/wordcheck.ts` kelimeyi hedefe göre puanlar: her konumda hedef harf/hareke bütün rakipleriyle
-CTC olasılığında yarışır, en zayıf konumun marjı 1,5 nat'ı geçerse **Doğru okudun**, geçmezse yalnız **Emin olamadım**
-denir. Motor hece/kelime düzeyinde güvenilir olmadığı için uygulama hiçbir zaman "yanlış" demez.
+CTC olasılığında yarışır, en zayıf konumun marjı 1,5 nat'ı geçerse **Doğru okudun**, geçmezse
+kartın okunuşu açılır ve **Okunuşu dinle, bir daha dene** yazar. Motor hece/kelime düzeyinde güvenilir olmadığı için
+uygulama hiçbir zaman "yanlış" demez.
 
 Ölçüm (`../ezber-elifba-deneme/OKU.md`, 2026-12-18): 12 kayıtta okunmayan hiçbir hedef kelime ya da tek harf/hareke
 değişikli varyant kabul edilmedi (en yüksek marj 0,33); doğru TTS كَتَبَ 3,27. Ama tek yetişkin sesin kısa kayıtları

@@ -2,7 +2,6 @@
 import { useLocalStorage } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 import AppHeader from './components/AppHeader.vue'
-import { useRecorder } from './composables/useRecorder'
 import { useSpeech } from './composables/useSpeech'
 import { useWordCheck, type CheckResult } from './composables/useWordCheck'
 import { HAREKE_NAME, makePage, type Item, type Lesson, type Mode } from './lib/letters'
@@ -34,23 +33,27 @@ const revealed = ref(new Set<number>())
 const showAll = useLocalStorage('elifba:showAll', false)
 
 const speech = useSpeech()
-const rec = useRecorder()
 const wc = useWordCheck()
-// Deneysel sesli denetim yalnız Kur'an kelimelerinde (heceler için motor ölçümde tutmadı: README).
-const checkOn = useLocalStorage('elifba:check', false)
-const checking = computed(() => kind.value === 'kelime' && checkOn.value && wc.status.value !== 'unsupported')
+// Deneysel sesli denetim yalnız Kur'an kelimelerinde (heceler için motor ölçümde tutmadı: README). Model ilk mikrofona
+// dokunuşta iner; burada yalnız JS modülü önceden yüklenir (iOS'ta mikrofon dokunmayla eşzamanlı açılmalı).
+const checking = computed(() => kind.value === 'kelime' && wc.status.value !== 'unsupported')
 watch(checking, (on) => (on ? wc.preload() : wc.reset()), { immediate: true })
 
 function newPage() {
   page.value = makePage(lesson.value, 12)
   revealed.value = new Set()
-  rec.clear()
   wc.reset()
 }
 
 function resultText(r: CheckResult): string {
-  if (!r.heard) return 'Ses duyulmadı'
-  return r.ok ? 'Doğru okudun' : 'Emin olamadım'
+  if (!r.heard) return 'Ses duyulmadı, bir daha dene'
+  return r.ok ? 'Doğru okudun' : 'Okunuşu dinle, bir daha dene'
+}
+
+/** Okunuş açık mı: hepsi, dokunulan kart ya da model emin olamadıysa (öğrenci neye bakacağını görsün). */
+function isOpen(i: number): boolean {
+  const r = wc.results.value.get(i)
+  return showAll.value || revealed.value.has(i) || (!!r && r.heard && !r.ok)
 }
 watch(() => lesson.value.id, newPage, { immediate: true })
 
@@ -64,9 +67,9 @@ function toggle(i: number) {
 const checkHint = computed(() => {
   switch (wc.status.value) {
     case 'loading':
-      return `Ses modeli hazırlanıyor… %${wc.loadPercent.value} (ilk seferde ~25 MB iner, sonra cihazda kalır)`
+      return `Ses modeli hazırlanıyor… %${wc.loadPercent.value} (bir kez iner, ~25 MB)`
     case 'listening':
-      return 'Dinliyorum: kelimeyi bir kez okuyun, susunca kendiliğinden biter.'
+      return 'Dinliyorum: kelimeyi bir kez okuyun, susunca biter.'
     case 'checking':
       return 'Kontrol ediliyor…'
     case 'mic-denied':
@@ -74,9 +77,10 @@ const checkHint = computed(() => {
     case 'error':
       return `Ses modeli çalışmadı: ${wc.errorDetail.value ?? 'bilinmeyen hata'}`
     default:
-      return 'Karttaki mikrofona dokunup kelimeyi okuyun. Model emin olursa "Doğru okudun" der; emin olamazsa okunuşu dinleyip tekrar deneyin. Hece düzeyinde motor sık yanılır: "Emin olamadım" yanlış okudunuz demek değildir. Ses cihazdan çıkmaz.'
+      return 'Mikrofona dokunup kelimeyi okuyun (deneysel; ses cihazdan çıkmaz).'
   }
 })
+const hintError = computed(() => wc.status.value === 'mic-denied' || wc.status.value === 'error')
 
 const lessonTitle = computed(() =>
   kind.value === 'kelime'
@@ -103,28 +107,15 @@ const lessonTitle = computed(() =>
         />
       </section>
 
-      <section class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 class="text-sm font-medium text-toned">{{ lessonTitle }}</h1>
-        <div class="ms-auto flex items-center gap-4">
-          <USwitch
-            v-if="kind === 'kelime' && wc.status.value !== 'unsupported'"
-            v-model="checkOn"
-            label="Sesli denetim"
-            description="deneysel"
-            size="sm"
-          />
-          <USwitch v-model="showAll" label="Okunuşlar" size="sm" />
+      <section class="space-y-1">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm font-medium text-toned">{{ lessonTitle }}</h1>
+          <USwitch v-model="showAll" label="Okunuşlar" size="sm" class="ms-auto" />
         </div>
+        <p v-if="checking" class="text-xs" :class="hintError ? 'text-error' : 'text-dimmed'" role="status">
+          {{ checkHint }}
+        </p>
       </section>
-
-      <UAlert
-        v-if="checking"
-        color="neutral"
-        variant="subtle"
-        icon="i-lucide-flask-conical"
-        :description="checkHint"
-        :ui="{ description: 'text-xs' }"
-      />
 
       <section dir="rtl" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div
@@ -139,16 +130,16 @@ const lessonTitle = computed(() =>
           <button
             type="button"
             class="w-full pt-3 pb-2 px-2 flex flex-col items-center gap-1 cursor-pointer"
-            :aria-label="`${item.ar}: okunuşu ${showAll || revealed.has(i) ? 'gizle' : 'göster'}`"
+            :aria-label="`${item.ar}: okunuşu ${isOpen(i) ? 'gizle' : 'göster'}`"
             @click="toggle(i)"
           >
             <span class="quran text-5xl sm:text-6xl leading-[2.2] pb-2 text-highlighted">{{ item.ar }}</span>
             <span
               dir="ltr"
               class="h-6 mt-1 text-base font-medium tracking-wide"
-              :class="showAll || revealed.has(i) ? 'text-primary' : 'text-dimmed/40'"
+              :class="isOpen(i) ? 'text-primary' : 'text-dimmed/40'"
             >
-              {{ showAll || revealed.has(i) ? item.read : '· · ·' }}
+              {{ isOpen(i) ? item.read : '· · ·' }}
             </span>
           </button>
           <UButton
@@ -166,7 +157,7 @@ const lessonTitle = computed(() =>
               :icon="wc.active.value === i && wc.status.value === 'listening' ? 'i-lucide-square' : 'i-lucide-mic'"
               :color="wc.active.value === i ? 'primary' : 'neutral'"
               :loading="wc.active.value === i && (wc.status.value === 'loading' || wc.status.value === 'checking')"
-              :disabled="rec.recording.value || (wc.active.value !== null && wc.active.value !== i)"
+              :disabled="wc.active.value !== null && wc.active.value !== i"
               variant="ghost"
               size="xs"
               class="absolute top-1 right-1"
@@ -176,7 +167,14 @@ const lessonTitle = computed(() =>
               @click="wc.check(i, item)"
             />
             <p
-              v-if="wc.results.value.get(i)"
+              v-if="wc.active.value === i && wc.status.value === 'loading'"
+              dir="ltr"
+              class="pb-2 -mt-1 text-xs text-center text-dimmed"
+            >
+              Hazırlanıyor %{{ wc.loadPercent.value }}
+            </p>
+            <p
+              v-else-if="wc.results.value.get(i)"
               dir="ltr"
               class="pb-2 -mt-1 flex items-center justify-center gap-1 text-xs font-medium"
               :class="wc.results.value.get(i)!.ok ? 'text-success' : 'text-dimmed'"
@@ -195,22 +193,8 @@ const lessonTitle = computed(() =>
     <footer
       class="fixed bottom-0 inset-x-0 z-20 backdrop-blur-md bg-default/80 border-t border-default/60 pb-[env(safe-area-inset-bottom)]"
     >
-      <div class="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2">
-        <template v-if="rec.supported">
-          <UButton
-            v-if="!rec.recording.value"
-            :disabled="wc.status.value === 'listening' || wc.status.value === 'loading'"
-            icon="i-lucide-mic"
-            color="neutral"
-            variant="outline"
-            :label="rec.url.value ? 'Yeniden kaydet' : 'Kendini kaydet'"
-            @click="rec.start()"
-          />
-          <UButton v-else icon="i-lucide-square" color="error" label="Durdur" class="animate-pulse" @click="rec.stop()" />
-          <audio v-if="rec.url.value" :src="rec.url.value" controls class="h-9 min-w-0 flex-1 max-w-64" />
-        </template>
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center">
         <UButton icon="i-lucide-refresh-cw" label="Yeni sayfa" class="ms-auto" @click="newPage" />
-        <p v-if="rec.error.value" class="basis-full text-xs text-error">{{ rec.error.value }}</p>
       </div>
     </footer>
   </UApp>
