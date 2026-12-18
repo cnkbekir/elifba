@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Kişisel Cloudflare hesabı (ezber ile aynı); hesap ve token ortam değişkenlerinden (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN).
+  "name": "elifba",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+  "routes": [{ "pattern": "elifba.bekir.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+}
